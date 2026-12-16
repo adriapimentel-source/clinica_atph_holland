@@ -1747,12 +1747,13 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
    /* ===== LEITURA DO PERFIL =====
       Duas razoes independentes impedem ler a sigla de tres letras como uma ordem.
 
-      1) Erro de medida. Usando os alfas publicados por Meireles e Primi (2015), de .94 a .96,
-         com os desvios-padrao observados em universitarios de Manaus por Feroldi (2025),
-         o erro padrao da diferenca entre dois tipos exige cerca de 0,43 a 0,50 ponto para
-         ordenar dois tipos com 95% de confianca. Com os alfas que o proprio Feroldi encontrou,
-         de .671 a .750, esse minimo passa de 1 ponto. Adotamos 0,50, que e o cenario mais
-         favoravel ao instrumento.
+      1) Erro de medida. Calculado na propria amostra desta aplicacao (37 respondentes,
+         dezembro de 2026): alfa de Cronbach .944 (R), .946 (I), .958 (A), .965 (S), .968 (E),
+         .968 (C), em linha com os .94 a .96 publicados por Meireles e Primi (2015). Com esses
+         alfas e os desvios-padrao locais, a diferenca minima para ordenar dois tipos com 95%
+         de confianca fica entre 0,35 e 0,42 ponto; usando o limite inferior do IC95% de cada
+         alfa, o pior par chega a 0,53. Dai o limite de 0,50 adotado aqui. Nesses mesmos 37
+         perfis, a 1a e a 2a area ficaram separadas por menos de 0,50 em 29 casos.
 
       2) Estrutura. No estudo de 2015 a hipotese de circularidade so foi confirmada em parte:
          os tipos se organizaram como RASIEC, com o Investigativo fora da posicao esperada, e
