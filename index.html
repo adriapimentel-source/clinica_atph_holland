@@ -166,6 +166,14 @@
    .rede-btns{display:flex;gap:.6rem;flex-wrap:wrap}
    .rede-btns .btn{flex:1;min-width:160px;min-height:48px}
    @media print{.rede-protecao{display:none}}
+   .leitura-item{display:flex;gap:.6rem;align-items:flex-start;padding:.7rem .2rem;border-bottom:1px solid var(--line)}
+   .leitura-item:last-child{border-bottom:none}
+   .leitura-marca{flex-shrink:0;width:10px;height:10px;border-radius:50%;margin-top:.45rem}
+   .leitura-txt{font-size:.92rem;line-height:1.55}
+   .pergunta{margin-bottom:1.1rem}
+   .pergunta p{font-size:.95rem;font-weight:700;margin-bottom:.35rem;color:var(--ink)}
+   .linha-resposta{border-bottom:1px dashed var(--line);height:1.5rem}
+   .linha-resposta + .linha-resposta{margin-top:.1rem}
    .option-btn .oe{display:flex;align-items:center;justify-content:center;height:26px}
    .option-btn .ponto{display:block;border-radius:50%;background:currentColor;opacity:.8;transition:opacity .15s}
    .option-btn:hover .ponto{opacity:1}
@@ -574,10 +582,18 @@
          <input type="text" id="iCodigo" placeholder="Ex: ATPH-7421" autocomplete="off" autocapitalize="characters" spellcheck="false" required aria-required="true" aria-describedby="codigoAjuda">
          <p id="codigoAjuda" style="font-size:.82rem;color:var(--text-soft);margin-top:.3rem">A psicóloga informa este código no início do encontro.</p>
        </div>
+       <div id="retomar" class="card-note" style="display:none;border:2px solid var(--blue-mid);border-radius:14px;padding:1rem;margin-bottom:.9rem">
+         <p style="font-size:.95rem;font-weight:700;margin-bottom:.4rem">Você tem uma atividade em andamento</p>
+         <p id="retomarInfo" style="font-size:.9rem;margin-bottom:.8rem"></p>
+         <div style="display:flex;gap:.6rem;flex-wrap:wrap">
+           <button type="button" class="btn btn-primary" style="flex:1;min-width:150px" onclick="retomarProgresso()">Continuar de onde parei</button>
+           <button type="button" class="btn btn-ghost" style="flex:1;min-width:150px" onclick="comecarDoZero()">Começar do zero</button>
+         </div>
+       </div>
        <div id="formErr" style="color:var(--accent-red);font-size:.88rem;font-weight:700;margin-bottom:.75rem;display:none" role="alert">
          ⚠️ Por favor, preencha todos os campos antes de continuar.
        </div>
-       <button class="btn btn-primary btn-full" onclick="startIntro()" style="font-size:1.1rem;padding:1rem">
+       <button id="btnComecar" class="btn btn-primary btn-full" onclick="startIntro()" style="font-size:1.1rem;padding:1rem">
          Começar a aventura! 🚀
        </button>
        <p style="text-align:center;font-size:.82rem;color:var(--text-soft);margin-top:.6rem">
@@ -715,10 +731,10 @@
      <div id="resultsCapture">
      <div class="results-hero">
        <div style="font-size:3rem;margin-bottom:.5rem" aria-hidden="true">🎉</div>
-       <h2 style="font-size:1.5rem;font-weight:900;margin-bottom:.3rem">Seu Código Profissional RIASEC:</h2>
-       <div class="code-reveal" id="riasecCode"></div>
+       <h2 style="font-size:1.5rem;font-weight:900;margin-bottom:.3rem">As áreas que mais apareceram</h2>
        <p style="font-size:.95rem" id="resSub"></p>
        <div id="hexChart" style="margin-top:1.25rem" aria-hidden="true"></div>
+       <p style="font-size:.8rem;opacity:.88;margin:.5rem auto 0;max-width:32rem;text-align:justify;text-indent:1.6em">A figura mostra as seis pontuações. A posição de cada tipo em volta dela segue a ordem teórica de Holland, que não se confirmou na amostra brasileira: não leia proximidade entre dois vértices como parentesco entre as áreas.</p>
      </div>
    
      <div class="chart-container">
@@ -726,6 +742,10 @@
        <div class="bar-chart" id="barChart" role="img" aria-label="Gráfico de barras com pontuação por tipo Holland"></div>
      </div>
    
+     <div class="chart-container" id="leituraPerfil"></div>
+
+     <div class="chart-container" id="perguntasReflexao"></div>
+
      <div class="mindset-card" role="note">
        <div class="story-chars" aria-hidden="true">🌱 💡 🌟</div>
        <h3>⚠️ Importante: pontuação alta não significa obrigação!</h3>
@@ -746,10 +766,11 @@
      </div>
    
      <h2 style="font-size:1.1rem;font-weight:900;color:var(--blue-mid);margin-bottom:1rem">
-       🏆 Seus 3 principais perfis e as profissões que combinam com você
+       🧭 As três áreas que mais apareceram, e profissões ligadas a cada uma
      </h2>
+     <p style="font-size:.88rem;margin:-.5rem 0 1rem;text-align:justify;text-indent:1.6em">As três aparecem lado a lado, sem ordem entre elas. As profissões são exemplos para você explorar, não indicações.</p>
      <div id="top3Container"></div>
-   
+
      <h2 style="font-size:1.05rem;font-weight:900;color:var(--blue-mid);margin:1.5rem 0 .75rem">
        🌐 Explore ainda mais sobre você e sua carreira
      </h2>
@@ -775,6 +796,12 @@
          <div class="lcd">Dados de crescimento de carreiras para os próximos 10 anos (inglês).</div>
        </a>
      </div>
+     <div class="chart-container" style="margin-top:1.5rem">
+       <div class="chart-title">📌 Sobre este questionário</div>
+       <p style="font-size:.9rem;margin-bottom:.7rem;text-align:justify;text-indent:1.6em">As três áreas mais altas formam a sigla <strong id="riasecCode" style="letter-spacing:.12em;white-space:nowrap"></strong>. Ela serve como atalho para conversar sobre o seu perfil, e nada além disso. A ordem das letras não é informação confiável, pelos dois motivos explicados acima: as diferenças entre áreas vizinhas costumam ser menores que o erro de medida da escala, e o arranjo dos seis tipos em hexágono, de onde sairia o sentido da sequência, não se confirmou em amostra brasileira.</p>
+       <p style="font-size:.84rem;color:var(--text-soft);margin-bottom:.6rem;text-align:justify;text-indent:1.6em">Este material é uma adaptação didática da Escala de Avaliação dos Tipos Profissionais de Holland (ATPH), construída por Primi, Muniz, Nunes e Mansão em 2008 como alternativa não comercial para pesquisa, com 154 afirmações distribuídas entre os seis tipos. A distribuição de itens usada aqui é a da construção original. Em 2015, Meireles e Primi reanalisaram a escala com 1.265 estudantes do ensino médio e a análise fatorial moveu itens entre tipos vizinhos, chegando a uma distribuição um pouco diferente desta.</p>
+       <p style="font-size:.84rem;color:var(--text-soft);text-align:justify;text-indent:1.6em">A ATPH não possui tabelas normativas e não consta no SATEPSI, o sistema do Conselho Federal de Psicologia que avalia testes psicológicos. Por isso este questionário não classifica nem diagnostica, e seu resultado não deve ser usado como medida de aptidão, em seleção de pessoal ou para decidir algo sobre alguém. Ele é instrumento de conversa, dentro de um processo de orientação acompanhado por psicóloga.</p>
+     </div>
      </div><!-- /resultsCapture -->
 
      <div class="card card-accent" style="margin-top:0.5rem">
@@ -786,7 +813,7 @@
        </p>
        <div class="form-group" style="margin-bottom:.75rem">
          <label for="txtReflexao">
-           Considerando o seu Código RIASEC e as profissões apresentadas: o que esse mapa revela sobre você? Você concorda com o que a atividade apontou, ou sente que ela não representa bem quem você é? O que essa reflexão te ajuda a entender sobre os próximos passos da sua trajetória?
+           Olhando as áreas que se destacaram e as profissões apresentadas: o que esse mapa revela sobre você? Você concorda com o que a atividade apontou, ou sente que ela não representa bem quem você é? O que essa reflexão te ajuda a entender sobre os próximos passos da sua trajetória?
          </label>
          <textarea id="txtReflexao" placeholder="Escreva aqui sua reflexão, se desejar..."></textarea>
        </div>
@@ -818,7 +845,7 @@
    </main>
    <footer style="text-align:center;padding:1.25rem 1rem 2rem;font-size:.8rem;color:var(--text-soft)">
   Atividade didática e exploratória. Não é teste psicológico e não substitui avaliação com instrumentos aprovados no SATEPSI/CFP.<br>
-  Afirmações: versão de pesquisa ATPH — Primi, Muniz, Nunes e Mansão (2008), relatório técnico não publicado. Teoria: John L. Holland.<br>
+  Afirmações: versão de pesquisa ATPH (Primi, Muniz, Nunes e Mansão, 2008; relatório técnico não publicado). Teoria: John L. Holland.<br>
   Interface gamificada, textos explicativos e design © 2026 Ádria Pimentel Silva — Psicóloga pós-graduada, CRP 20/12.882.
 </footer>
    </div><!-- app-wrapper -->
@@ -1438,7 +1465,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
      }
      e.style.display='none';
 
-     const btn=document.querySelector('#sWelcome button.btn-primary');
+     const btn=document.getElementById('btnComecar');
      const rotulo=btn?btn.textContent:'';
      if(btn){ btn.disabled=true; btn.textContent='Verificando o código...'; }
      try{
@@ -1461,6 +1488,41 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 
      const dtFmt=dt.split('-').reverse().join('/'); // yyyy-mm-dd -> dd/mm/yyyy
      student={nome:n,idade:idd,data:dtFmt,codigoAcesso:cod};
+
+     const salvo = lerProgresso();
+     if(salvo && salvo.codigo === cod && Object.keys(salvo.answers||{}).length > 0){
+       progressoPendente = salvo;
+       const qtd = Object.keys(salvo.answers).length;
+       const quando = new Date(salvo.quando).toLocaleString('pt-BR');
+       document.getElementById('retomarInfo').textContent =
+         qtd + (qtd === 1 ? ' afirmação respondida' : ' afirmações respondidas') +
+         ', de ' + salvo.nome + ', em ' + quando + '.';
+       document.getElementById('retomar').style.display = 'block';
+       document.getElementById('retomar').scrollIntoView({behavior:'smooth', block:'center'});
+       return;
+     }
+     showScreen('sIntro');
+   }
+
+   let progressoPendente = null;
+
+   function retomarProgresso(){
+     const p = progressoPendente;
+     if(!p){ comecarDoZero(); return; }
+     student = { nome:p.nome, idade:p.idade, data:p.data, codigoAcesso:p.codigo };
+     answers = Object.assign({}, p.answers);
+     curSec = Math.min(p.curSec || 0, SECTIONS.length - 1);
+     document.getElementById('retomar').style.display = 'none';
+     renderSec(curSec);
+     showScreen('sQuiz');
+   }
+
+   function comecarDoZero(){
+     limparProgresso();
+     progressoPendente = null;
+     answers = {};
+     curSec = 0;
+     document.getElementById('retomar').style.display = 'none';
      showScreen('sIntro');
    }
    function startAssessment(){renderSec(curSec);showScreen('sQuiz')}
@@ -1527,6 +1589,38 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
      hideEmoji(document.getElementById('sQuiz'));
      updCount();
    }
+   /* ===== PROGRESSO =====
+      As respostas ficam guardadas no navegador de quem responde, para que uma aba fechada
+      sem querer, uma recarga ou um celular que dorme nao obriguem a refazer 154 afirmacoes.
+      Nada disso vai para a internet: fica so no aparelho da pessoa, e e apagado assim que
+      as respostas chegam na planilha. Em aba anonima o navegador descarta tudo ao fechar,
+      por projeto dele, entao ali nao ha o que salvar. */
+   const CHAVE_PROG = 'atph-progresso';
+   const VALIDADE_PROG_H = 24;
+
+   function salvarProgresso(){
+     try{
+       if(!student || !student.codigoAcesso) return;
+       localStorage.setItem(CHAVE_PROG, JSON.stringify({
+         v:1, codigo:student.codigoAcesso, nome:student.nome, idade:student.idade,
+         data:student.data, curSec:curSec, answers:answers, quando:Date.now()
+       }));
+     }catch(_){ /* navegador sem armazenamento: segue sem salvar */ }
+   }
+
+   function lerProgresso(){
+     try{
+       const j = JSON.parse(localStorage.getItem(CHAVE_PROG) || 'null');
+       if(!j || j.v !== 1) return null;
+       if((Date.now() - j.quando) / 3600000 > VALIDADE_PROG_H){ limparProgresso(); return null; }
+       return j;
+     }catch(_){ return null; }
+   }
+
+   function limparProgresso(){
+     try{ localStorage.removeItem(CHAVE_PROG); }catch(_){}
+   }
+
    function selAns(key,val,btn){
      answers[key]=val;
      const card=document.getElementById('qc_'+key);
@@ -1535,6 +1629,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
      card.classList.add('answered');card.classList.remove('needs-answer');
      const grp=card.querySelector('[role=radiogroup]');if(grp)grp.removeAttribute('aria-invalid');
      updCount();
+     salvarProgresso();
    }
    /* teclado nos grupos de resposta: setas/Home/End movem e marcam; 1–4 marcam direto */
    document.getElementById('qList').addEventListener('keydown',e=>{
@@ -1553,6 +1648,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
      document.getElementById('ansCount').textContent=`${done} de ${tot} respondidas`;
    }
    function nextSec(){
+     salvarProgresso();
      const sec=SECTIONS[curSec];
      const unans=sec.q.map((_,qi)=>qi).filter(qi=>answers[`${sec.id}_${qi}`]===undefined);
      if(unans.length>0){
@@ -1648,15 +1744,104 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
    }
    
    /* ===== RESULTS ===== */
+   /* ===== LEITURA DO PERFIL =====
+      Duas razoes independentes impedem ler a sigla de tres letras como uma ordem.
+
+      1) Erro de medida. Usando os alfas publicados por Meireles e Primi (2015), de .94 a .96,
+         com os desvios-padrao observados em universitarios de Manaus por Feroldi (2025),
+         o erro padrao da diferenca entre dois tipos exige cerca de 0,43 a 0,50 ponto para
+         ordenar dois tipos com 95% de confianca. Com os alfas que o proprio Feroldi encontrou,
+         de .671 a .750, esse minimo passa de 1 ponto. Adotamos 0,50, que e o cenario mais
+         favoravel ao instrumento.
+
+      2) Estrutura. No estudo de 2015 a hipotese de circularidade so foi confirmada em parte:
+         os tipos se organizaram como RASIEC, com o Investigativo fora da posicao esperada, e
+         varios pares contrariaram a teoria nas correlacoes phi. Os autores recomendam cautela
+         na leitura de congruencia. Sem o hexagono confirmado, adjacencia e consistencia do
+         codigo nao tem suporte na amostra brasileira.
+
+      Por isso o app mostra o perfil graduado e trata a sigla como atalho de conversa. */
+   const LIMITE_EMPATE = 0.5;
+   const DIFERENCIACAO_BAIXA = 0.5;
+   const NOMES_TIPO = {R:'Realista',I:'Investigativo',A:'Artístico',S:'Social',E:'Empreendedor',C:'Convencional'};
+
+   function num(v){ return v.toFixed(2).replace('.', ','); }
+
+   function lerPerfil(sorted){
+     const alta = sorted[0][1], baixa = sorted[sorted.length-1][1];
+     const amplitude = alta - baixa;
+     const avisos = [];
+
+     if (Math.abs(sorted[0][1] - sorted[1][1]) < LIMITE_EMPATE) {
+       avisos.push({ cor:'var(--accent-red)', txt:
+         NOMES_TIPO[sorted[0][0]] + ' e ' + NOMES_TIPO[sorted[1][0]] + ' ficaram a '
+         + num(Math.abs(sorted[0][1]-sorted[1][1])) + ' de distância, abaixo do mínimo de 0,50 que o erro de medida desta escala exige para dizer qual é o mais alto. Trate as duas áreas como igualmente altas.' });
+     }
+     if (Math.abs(sorted[1][1] - sorted[2][1]) < LIMITE_EMPATE) {
+       avisos.push({ cor:'var(--accent-red)', txt:
+         NOMES_TIPO[sorted[1][0]] + ' e ' + NOMES_TIPO[sorted[2][0]] + ' ficaram a '
+         + num(Math.abs(sorted[1][1]-sorted[2][1])) + ' de distância, também abaixo de 0,50. Entre essas duas igualmente não dá para dizer qual é a mais alta.' });
+     }
+     if (Math.abs(sorted[2][1] - sorted[3][1]) < LIMITE_EMPATE) {
+       avisos.push({ cor:'var(--accent-red)', txt:
+         NOMES_TIPO[sorted[3][0]] + ' ficou a ' + num(Math.abs(sorted[2][1]-sorted[3][1]))
+         + ' de ' + NOMES_TIPO[sorted[2][0]] + ', diferença menor que o erro de medida. Qual das duas aparece entre as mais altas poderia ter se invertido, então vale olhar as quatro áreas juntas.' });
+     }
+     if (amplitude < DIFERENCIACAO_BAIXA) {
+       avisos.push({ cor:'var(--accent-red)', txt:
+         'Suas pontuações ficaram todas próximas, de ' + num(baixa) + ' a ' + num(alta)
+         + '. Um perfil assim diz menos sobre direção e mais sobre amplitude: pode ser interesse parecido por muitas coisas, ou dificuldade de se decidir entre elas. Isso é conversa para o encontro.' });
+     }
+     if (!avisos.length) {
+       avisos.push({ cor:'var(--green-bright, #98c847)', txt:
+         'As diferenças entre as áreas mais altas passam do mínimo que o erro de medida exige, com amplitude de '
+         + num(amplitude) + ' pontos entre a mais alta e a mais baixa. Isso dá segurança para dizer quais áreas se destacaram, mas ainda não para afirmar que a primeira supera a segunda em grau.' });
+     }
+     avisos.push({ cor:'var(--blue-mid)', txt:
+       'Cada pontuação é uma média de 22 a 30 afirmações respondidas num dia específico. Se você respondesse de novo em outra semana, os números sairiam um pouco diferentes.' });
+     avisos.push({ cor:'var(--blue-mid)', txt:
+       'Estes números comparam você com você: mostram o que puxou mais dentro das suas próprias respostas. Não existe tabela de comparação com outras pessoas para esta escala, então nenhuma pontuação aqui é alta ou baixa em relação a ninguém.' });
+
+     document.getElementById('leituraPerfil').innerHTML =
+       '<div class="chart-title">🔍 Como ler estes números</div>' +
+       avisos.map(a => '<div class="leitura-item"><span class="leitura-marca" style="background:'
+         + a.cor + '" aria-hidden="true"></span><span class="leitura-txt">' + a.txt + '</span></div>').join('');
+   }
+
+   function montarPerguntas(sorted){
+     const t1 = NOMES_TIPO[sorted[0][0]], t2 = NOMES_TIPO[sorted[1][0]], t3 = NOMES_TIPO[sorted[2][0]];
+     const qs = [
+       'Olhando para ' + t1 + ', ' + t2 + ' e ' + t3 + ', o que te surpreendeu e o que já era esperado?',
+       'Lembre de uma atividade que você fez e gostou de verdade, dentro ou fora da escola. Ela se parece com alguma dessas três áreas? Com qual?',
+       'Das áreas que ficaram mais baixas, alguma te incomodou ter ficado baixa? Por quê?'
+     ];
+     if (Math.abs(sorted[0][1] - sorted[1][1]) < LIMITE_EMPATE) {
+       qs.push(t1 + ' e ' + t2 + ' vieram empatados. Em que situação você escolheria um e não o outro?');
+     }
+     if ((sorted[0][1] - sorted[sorted.length-1][1]) < DIFERENCIACAO_BAIXA) {
+       qs.push('Suas notas ficaram todas parecidas. Isso acontece porque você se interessa por muita coisa, ou porque foi difícil decidir entre as opções? Qual das duas parece mais com você?');
+     }
+     qs.push('Se você pudesse passar um dia inteiro fazendo algo de uma dessas áreas, o que faria? E o que te impede de fazer isso hoje?');
+     qs.push('O que desta atividade você quer levar para conversar no nosso próximo encontro?');
+
+     document.getElementById('perguntasReflexao').innerHTML =
+       '<div class="chart-title">✍️ Confira este resultado com a sua história</div>' +
+       '<p style="font-size:.9rem;margin-bottom:1rem;text-align:justify;text-indent:1.6em">Esta é a parte que confirma ou corrige o que o gráfico mostrou. O questionário sozinho não diz qual é a sua inclinação, ele levanta hipóteses: quem checa se elas se sustentam é você, comparando com o que já viveu. Responda com calma, do seu jeito, sem pressa de acertar. Se baixar esta página, as perguntas vão junto e você pode escrever nas linhas.</p>' +
+       qs.map((q,i) => '<div class="pergunta"><p>' + (i+1) + '. ' + q + '</p>'
+         + '<div class="linha-resposta"></div><div class="linha-resposta"></div></div>').join('');
+   }
+
    function showResults(){
      const sc=calcScores();
      const sorted=Object.entries(sc).sort((a,b)=>b[1]-a[1]);
      const top3=sorted.slice(0,3).map(([id])=>id);
      const code=top3.join('');
+     lerPerfil(sorted);
+     montarPerguntas(sorted);
    
      showScreen('sResults');
      document.getElementById('riasecCode').textContent=code;
-     document.getElementById('resSub').textContent=`Parabéns, ${student.nome}! Seus interesses se aproximam mais de: ${top3.map(id=>SECTIONS.find(s=>s.id===id).name).join(' + ')}.`;
+     document.getElementById('resSub').textContent=`${student.nome}, foi nestas três áreas que você marcou mais interesse, sem ordem entre elas: ${top3.map(id=>SECTIONS.find(s=>s.id===id).name).join(', ')}.`;
      const hexSvg=drawHexagon(sc);
      const hexSvgData='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(hexSvg);
      document.getElementById('hexChart').innerHTML=`<img src="${hexSvgData}" alt="Gráfico hexagonal dos tipos RIASEC" style="width:100%;max-width:300px;margin:0 auto;display:block">`;
@@ -1676,8 +1861,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
    
      const fmtN=n=>n.toFixed(2).replace('.',',');
      document.getElementById('barChart').setAttribute('aria-label','Pontuação por tipo, em escala de 1 a 4: '+SECTIONS.map(x=>`${x.name} ${fmtN(sc[x.id])}`).join('; ')+'.');
-     const rcEl=document.getElementById('riasecCode');rcEl.setAttribute('role','img');rcEl.setAttribute('aria-label','Seu código RIASEC: '+code.split('').join(', '));
-     const RE=['🥇','🥈','🥉'];
+     const rcEl=document.getElementById('riasecCode');rcEl.setAttribute('role','img');rcEl.setAttribute('aria-label','Sigla das três áreas mais altas: '+code.split('').join(', ')+'. A ordem das letras não é informação confiável.');
+     const RE=['⭐','⭐','⭐'];
      document.getElementById('top3Container').innerHTML=top3.map((id,ri)=>{
        const sec=SECTIONS.find(s=>s.id===id),p=PROF[id];
        return `<div class="result-type-section">
@@ -1808,6 +1993,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
        });
        ultimoRegistro = payload;   // guardado para copiar e baixar, dê certo ou não
        await postToSheets(payload);
+       limparProgresso();   // so apaga do aparelho depois que chegou na planilha
        st.className='save-status success';
        st.textContent='✅ Respostas salvas! A facilitadora já pode visualizar seus dados.';
      }catch(e){
